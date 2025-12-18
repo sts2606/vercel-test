@@ -1,5 +1,3 @@
 export default function Button(props) {
-  const onButtonClick = props.onClickHandler;
-
-  return <button onClick={onButtonClick}>{props.title}</button>;
+  return <button onClick={props.handleClick}>{props.title}</button>;
 }

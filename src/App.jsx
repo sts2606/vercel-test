@@ -1,49 +1,58 @@
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
 import './App.css';
+import List from './components/List/List';
+import Input from './components/Input/Input';
 import Button from './components/Button/Button';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 
 function App() {
-  const [clickNumbers, setClickNumbers] = useState(0);
+  const [todo, setTodo] = useState([]);
+  const [newTodo, setNewTodo] = useState('');
 
-  useEffect(() => {
-    if (clickNumbers > 8) {
-      console.log('*8*');
+  const addNewTodo = () => {
+    if (!newTodo.length) {
+      return;
     }
-  }, [clickNumbers]);
+
+    setTodo((prevTodo) => [
+      ...prevTodo,
+      { id: uuidv4(), text: newTodo, isCompleted: false },
+    ]);
+    setNewTodo('');
+  };
+
+  const removeItem = (removeId) => {
+    setTodo((prevTodo) => prevTodo.filter((item) => item.id !== removeId));
+  };
+
+  const toggleIsCompletedItem = (targetId) => {
+    setTodo((prevTodo) =>
+      prevTodo.map((item) => {
+        if (item.id === targetId) {
+          return { ...item, isCompleted: !item.isCompleted };
+        }
+
+        return item;
+      })
+    );
+  };
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <Button
-          title={`count is ${clickNumbers}`}
-          onClickHandler={() =>
-            setClickNumbers((clickNumbers) => clickNumbers + 1)
-          }
-        />
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-      <Button
-        title={'Submit'}
-        onClickHandler={() => console.log(Math.random(10))}
+      <List
+        list={todo}
+        removeHandler={removeItem}
+        toggleIsCompletedItem={toggleIsCompletedItem}
       />
-      <Button title={'Click me'} onClickHandler={() => console.log('Hello')} />
-      <Button title={'Show more info'} onClickHandler={() => alert('Hello')} />
+
+      <div>
+        <Input
+          value={newTodo}
+          placeholder="Enter your todo item"
+          handleSetNewTodo={setNewTodo}
+        />
+        <Button title="Add Item" handleClick={addNewTodo} />
+      </div>
     </>
   );
 }
